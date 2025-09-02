@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Simple Weather App</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            /* slate-900 */
+            --card: #111827;
+            /* gray-900 */
+            --muted: #94a3b8;
+            /* slate-400 */
+            --text: #e5e7eb;
+            /* gray-200 */
+            --accent: #22d3ee;
+            /* cyan-400 */
+            --danger: #ef4444;
+            /* red-500 */
+            --ok: #10b981;
+            /* emerald-500 */
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            min-height: 100dvh;
+            display: grid;
+            place-items: center;
+            background: radial-gradient(1200px 800px at 20% 10%, #0b1228, var(--bg));
+            font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Arial;
+            color: var(--text);
+        }
+
+        .wrap {
+            width: min(920px, 92vw);
+            padding: 24px
+        }
+
+        .title {
+            font-size: clamp(22px, 4vw, 36px);
+            font-weight: 700;
+            letter-spacing: .3px;
+            display: flex;
+            align-items: center;
+            gap: 10px
+        }
+
+        .title .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--accent);
+            box-shadow: 0 0 16px var(--accent)
+        }
+
+        .card {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.02));
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(6px);
+            padding: 18px;
+            border-radius: 18px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, .35);
+        }
+
+        form {
+            display: grid;
+            grid-template-columns: 1fr auto auto;
+            gap: 10px;
+            align-items: center;
+        }
+
+        input[type="text"] {
+            padding: 14px 14px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, .12);
+            background: #0b1022;
+            color: var(--text);
+            outline: none;
+            font-size: 16px;
+            width: 100%;
+        }
+
+        button {
+            padding: 12px 14px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, .14);
+            background: #0b1228;
+            color: var(--text);
+            cursor: pointer;
+            font-weight: 600;
+            transition: .2s transform ease, .2s background ease;
+        }
+
+        button:hover {
+            transform: translateY(-1px);
+            background: #0c1532;
+        }
+
+        .btn-primary {
+            border-color: transparent;
+            background: linear-gradient(90deg, #022e35, #60a5fa);
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            filter: brightness(1.05);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 14px;
+            margin-top: 14px
+        }
+
+        @media (min-width:720px) {
+            .grid {
+                grid-template-columns: 2fr 1fr;
+            }
+        }
+
+        .result {
+            display: grid;
+            gap: 12px
+        }
+
+        .row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap
+        }
+
+        .muted {
+            color: var(--muted)
+        }
+
+        .temp {
+            font-size: clamp(40px, 7vw, 72px);
+            font-weight: 800;
+            letter-spacing: -1px
+        }
+
+        .unit-toggle {
+            display: inline-flex;
+            border: 1px solid rgba(255, 255, 255, .14);
+            border-radius: 12px;
+            overflow: hidden
+        }
+
+        .unit-toggle button {
+            border: none;
+            background: transparent;
+            padding: 8px 12px
+        }
+
+        .unit-toggle .active {
+            background: rgba(255, 255, 255, .08)
+        }
+
+        .pill {
+            padding: 6px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            border: 1px solid rgba(255, 255, 255, .14)
+        }
+
+        .ok {
+            color: rgb(207, 235, 218);
+            background: rgba(16, 185, 129, .15);
+            border-color: rgba(16, 185, 129, .35)
+        }
+
+        .bad {
+            color: #f6f1ed;
+            ;
+            background: rgba(239, 68, 68, .15);
+            border-color: rgba(239, 68, 68, .35)
+        }
+
+        .error {
+            color: var(--text);
+            background: rgba(239, 68, 68, .1);
+            border: 1px solid rgba(239, 68, 68, .4);
+            padding: 10px 12px;
+            border-radius: 12px
+        }
+
+        .loading {
+            display: flex;
+            align-items: center;
+            gap: 10px
+        }
+
+        .spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255, 255, 255, .25);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 1s linear infinite
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg)
+            }
+        }
+
+        .footer {
+            margin-top: 14px;
+            font-size: 12px
+        }
+
+        a {
+            color: var(--accent);
+            text-decoration: none
+        }
+    </style>
+</head>
+
+<body>
+    <div class="wrap">
+        <div class="title"><span class="dot"></span> Simple Weather App</div>
+
+        <div class="card">
+            <form id="weatherForm" autocomplete="off">
+                <input id="locationInput" type="text" placeholder="Enter city or pin/ZIP (e.g., London or 110001)"
+                    required />
+                <button type="button" id="geoBtn" title="Use my location">📍</button>
+                <button type="submit" class="btn-primary">Get Weather</button>
+            </form>
+
+            <div class="grid">
+                <div class="result" id="result">
+                    <p class="muted">Type a place and hit <strong>Get Weather</strong>. We'll show today's temperature
+                        here.</p>
+                </div>
+                <div class="card" style="background:rgba(255,255,255,.03);">
+                    <div class="row" style="justify-content:space-between; align-items:center">
+                        <div class="muted">Units</div>
+                        <div class="unit-toggle" id="unitToggle">
+                            <button data-unit="C" class="active" aria-pressed="true">°C</button>
+                            <button data-unit="F">°F</button>
+                        </div>
+                    </div>
+                    <div class="footer muted">Powered by WeatherAPI</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer muted">Tip: try city names ("London"), postal codes ("110001"), or lat,long ("28.61,77.20").
+        </div>
+    </div>
+
+    <script>
+        // ====== CONFIG ======
+        const API_KEY = '157be66cf1eb4e41bc7153359250109'; // Provided key
+        const BASE_URL = 'https://api.weatherapi.com/v1/current.json';
+
+        // ====== ELEMENTS ======
+        const form = document.getElementById('weatherForm');
+        const input = document.getElementById('locationInput');
+        const result = document.getElementById('result');
+        const unitToggle = document.getElementById('unitToggle');
+        const geoBtn = document.getElementById('geoBtn');
+
+        let preferredUnit = 'C'; // 'C' or 'F'
+        let lastData = null;     // cache last response for unit toggle
+
+        // ====== HELPERS ======
+        function setLoading(isLoading) {
+            result.innerHTML = isLoading ? `
+        <div class="loading"><span class="spinner"></span> <span class="muted">Fetching weather…</span></div>
+      ` : '';
+        }
+
+        function aqiLabel(usIndex) {
+            // WeatherAPI: 1-Good, 2-Moderate, 3-Unhealthy for sensitive, 4-Unhealthy, 5-Very Unhealthy, 6-Hazardous
+            const map = {
+                1: { label: 'Good', cls: 'ok' },
+                2: { label: 'Moderate', cls: 'ok' },
+                3: { label: 'Unhealthy (Sensitive)', cls: 'bad' },
+                4: { label: 'Unhealthy', cls: 'bad' },
+                5: { label: 'Very Unhealthy', cls: 'bad' },
+                6: { label: 'Hazardous', cls: 'bad' },
+            };
+            return map[usIndex] || { label: 'N/A', cls: '' };
+        }
+
+        function render(data) {
+            lastData = data;
+            const c = data.current;
+            const loc = data.location;
+            const temp = preferredUnit === 'C' ? Math.round(c.temp_c) : Math.round(c.temp_f);
+            const feels = preferredUnit === 'C' ? Math.round(c.feelslike_c) : Math.round(c.feelslike_f);
+            const icon = `https:${c.condition.icon}`; // WeatherAPI gives //cdn path
+            const cond = c.condition.text;
+            const updated = c.last_updated;
+            const wind = preferredUnit === 'C' ? `${Math.round(c.wind_kph)} km/h` : `${Math.round(c.wind_mph)} mph`;
+            const humidity = c.humidity + '%';
+            const aqiIdx = c.air_quality && c.air_quality['us-epa-index'];
+            const aqi = aqiLabel(aqiIdx);
+
+            result.innerHTML = `
+        <div class="row">
+          <img src="${icon}" alt="${cond}" width="72" height="72" />
+          <div>
+            <div class="muted">${loc.name}, ${loc.region || loc.country}</div>
+            <div class="temp">${temp}°${preferredUnit}</div>
+            <div>${cond}</div>
+          </div>
+        </div>
+        <div class="row">
+          <span class="pill">Feels like: <strong>${feels}°${preferredUnit}</strong></span>
+          <span class="pill">Humidity: <strong>${humidity}</strong></span>
+          <span class="pill">Wind: <strong>${wind}</strong></span>
+          ${aqiIdx ? `<span class="pill ${aqi.cls}">US AQI: <strong>${aqiIdx} • ${aqi.label}</strong></span>` : ''}
+        </div>
+        <div class="muted">Last updated: ${updated}</div>
+      `;
+        }
+
+        async function fetchWeather(query) {
+            setLoading(true);
+            try {
+                const url = `${BASE_URL}?key=${API_KEY}&q=${encodeURIComponent(query)}&aqi=yes`;
+                const res = await fetch(url);
+                if (!res.ok) {
+                    const err = await res.json().catch(() => ({ error: { message: res.statusText } }));
+                    throw new Error(err.error?.message || 'Failed to fetch weather');
+                }
+                const data = await res.json();
+                render(data);
+            } catch (e) {
+                result.innerHTML = `<div class="error">⚠️ ${e.message}</div>`;
+            }
+        }
+
+        // ====== EVENTS ======
+        form.addEventListener('submit', (ev) => {
+            ev.preventDefault();
+            const q = input.value.trim();
+            if (!q) return;
+            fetchWeather(q);
+        });
+
+        unitToggle.addEventListener('click', (e) => {
+            const btn = e.target.closest('button');
+            if (!btn) return;
+            const unit = btn.dataset.unit;
+            if (unit && unit !== preferredUnit) {
+                preferredUnit = unit;
+                [...unitToggle.querySelectorAll('button')].forEach(b => b.classList.toggle('active', b.dataset.unit === unit));
+                if (lastData) render(lastData);
+            }
+        });
+
+        geoBtn.addEventListener('click', () => {
+            if (!('geolocation' in navigator)) {
+                alert('Geolocation not supported by your browser.');
+                return;
+            }
+            navigator.geolocation.getCurrentPosition(
+                (pos) => {
+                    const { latitude, longitude } = pos.coords;
+                    fetchWeather(`${latitude},${longitude}`);
+                },
+                (err) => {
+                    alert('Could not access location: ' + err.message);
+                },
+                { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 }
+            );
+        });
+
+        // Optional: quick demo load (comment out if not needed)
+        // fetchWeather('London');
+    </script>
+</body>
+
+</html>
